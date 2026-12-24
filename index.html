@@ -173,13 +173,16 @@ function swell(r){const D=r.dur,K=Math.max(4,Math.min(14,Math.round(D/3.5))),X=[
  for(let i=1;i<n-1;i++){const w=2*(h[i-1]+h[i])-h[i-1]*c[i-1];c[i]=h[i]/w;d[i]=(6*((Y[i+1]-Y[i])/h[i]-(Y[i]-Y[i-1])/h[i-1])-h[i-1]*d[i-1])/w}
  for(let i=n-2;i>0;i--)M[i]=d[i]-c[i]*M[i+1];
  const out=[];for(let i=0;i<n-1;i++)for(let q=0;q<30;q++){const x=h[i]*q/30,y=h[i]-x;out.push([X[i]+x,Math.max(0,Math.min(1,(M[i]*y**3+M[i+1]*x**3)/(6*h[i])+(Y[i]/h[i]-M[i]*h[i]/6)*y+(Y[i+1]/h[i]-M[i+1]*h[i]/6)*x))])}out.push([D,Y[n-1]]);return out}
-function traceSVG(r,ink){const m=r.dur;return`<svg class="tr" viewBox="0 0 400 190" preserveAspectRatio="none" role="img" aria-label="Your water level through the round"><path d="M0 190${swell(r).map(([t,l])=>`L${(t/m*400).toFixed(1)} ${(190-l*180).toFixed(1)}`).join('')}L${(r.dur/m*400).toFixed(1)} 190z" fill="var(--${ink})"/><path d="M0 188.500H400" stroke="var(--${ink})" stroke-width="3"/></svg>`}
-const bars=(r,m)=>[...Array(Math.max(1,Math.round(r.dur/m*10)))].map((_,i,a)=>'▁▂▃▄▅▆▇█'[Math.max(0,Math.min(7,Math.floor(level(r,(i+.5)*r.dur/a.length)*8)))]).join('');
+function traceSVG(r,ink){const m=Math.max(SPAN,r.dur);return`<svg class="tr" viewBox="0 0 400 190" preserveAspectRatio="none" role="img" aria-label="Your water level through the round"><path d="M0 190${swell(r).map(([t,l])=>`L${(t/m*400).toFixed(1)} ${(190-l*180).toFixed(1)}`).join('')}L${(r.dur/m*400).toFixed(1)} 190z" fill="var(--${ink})"/><path d="M0 188.500H400" stroke="var(--${ink})" stroke-width="3"/></svg>`}
+/* Text version: one bar is always 5 seconds, so a longer line means a longer round */
+const SPAN=60,bars=r=>{const w=Math.max(5,r.dur/24),n=Math.max(1,Math.ceil(r.dur/w-.2));return[...Array(n)].map((_,i)=>{const e=Math.min(r.dur,(i+1)*w);let a=0;for(let q=0;q<10;q++)a+=level(r,i*w+(q+.5)/10*(e-i*w));return'▁▂▃▄▅▆▇█'[Math.max(0,Math.min(7,Math.floor(a/10*8)))]}).join('')};
 /* ---------- Home ---------- */
 function home(){cancelAnimationFrame(raf);clearTimeout(dead);dead=0;R=null;store.set('cur5',null);$('play').hidden=true;$('home').hidden=false;
  const D=store.get('daily5',null),d=D?.day===dayNo()?D:null,done=d?.phase==='sum';
  $('today').innerHTML=`${done?`<div class="got">${total(d.rounds)}</div><p>named today. There’s a new category tomorrow.</p>`:'<p>A new category every day, the same for everyone.</p>'}<div class="row"><button class="big" id="dgo">${done?'See your result':d?'Carry on':'Play today’s category'}</button>${done?'<button class="big q" id="more">Another category</button>':''}</div>`;
- $('dgo').onclick=()=>{if(d){R=d;render()}else begin({mode:'daily',day:dayNo(),cats:daily(dayNo())})};
+ const ch=decode(location.hash.slice(1));if(ch){$('today').innerHTML=`<p>A friend named <b>${total(ch)}</b>. Same ${ch.length>1?'categories':'category'}, your turn.</p><div class="row"><button class="big" id="take">Take the challenge</button><button class="big q" id="skip">Skip it</button></div>`;
+  const clear=()=>{try{history.replaceState(null,'',location.pathname)}catch{location.hash=''}};$('take').onclick=()=>{clear();begin({mode:'set',cats:ch.map(x=>x.id),rival:ch})};$('skip').onclick=()=>{clear();home()}}
+ if($('dgo'))$('dgo').onclick=()=>{if(d){R=d;render()}else begin({mode:'daily',day:dayNo(),cats:daily(dayNo())})};
  if($('more'))$('more').onclick=()=>begin({mode:'set',cats:rand(1,daily(dayNo()))});
  $('street').innerHTML=[...mine].reverse().concat(SHOPS).map(s=>`<button data-s="${esc(s.id)}">${esc(s.name)}${best[s.id]?`<sup aria-label="your best">${best[s.id]}</sup>`:''}</button>`).join('');
  const n=log.filter(x=>x.t==='r').length;$('ptsum').textContent=n?`${plural(n,'round')} saved on this device: what you named, how fast, and what was turned down.`:'Each round you play is saved here on this device: what you named, how fast, and what was turned down. Handy for spotting weak categories.'}
@@ -251,14 +254,15 @@ function result(s){const r=cur(),n=named(r),it=flat(s),left=it.filter((_,i)=>!r.
 const when=()=>new Date(R.mode==='daily'?R.day*864e5:Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'short',...(R.mode==='daily'?{timeZone:'UTC'}:{})});
 /* The share picture. No categories or answers, so it spoils nothing. */
 async function drawCard(c,rs,t,day){try{await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('800 80px Archivo')])}catch{}
- const g=c.getContext('2d'),W=1080,H=1080,one=rs.length===1,m=one?rs[0].dur:Math.max(30,...rs.map(r=>r.dur)),F='Archivo,Arial,sans-serif',water='#3d22e0';
+ const g=c.getContext('2d'),W=1080,H=1080,one=rs.length===1,m=Math.max(SPAN,...rs.map(r=>r.dur)),F='Archivo,Arial,sans-serif',water='#3d22e0';
  g.fillStyle='#f4f1ff';g.fillRect(0,0,W,H);g.fillStyle=water;g.font='84px Anton,Impact,sans-serif';g.fillText('Run Dry',60,126);g.textAlign='right';g.font='700 42px '+F;g.fillText(day,W-60,118);g.textAlign='left';
  g.font=`800 ${one?230:150}px `+F;g.fillText(String(t),52,one?360:300);const nw=g.measureText(String(t)).width;g.font='800 64px '+F;g.fillText('named',52+nw+26,one?360:300);
- rs.forEach((r,i)=>{const y=one?H-70:580+i*210,h=one?540:165,x0=one?0:60,w=one?W:800;g.beginPath();g.moveTo(x0,one?H:y);for(const[a,l]of swell(r))g.lineTo(x0+a/m*w,y-l*h);g.lineTo(x0+r.dur/m*w,one?H:y);g.fill();
-  if(one){g.fillStyle='#f4f1ff';g.font='700 42px '+F;g.fillText(r.all?`All of them in ${mmss(r.dur)}`:`Dry after ${mmss(r.dur)}`,60,H-64);g.fillStyle=water;return}
+ rs.forEach((r,i)=>{const y=one?H:580+i*210,h=one?610:165,x0=one?0:60,w=one?W:800;g.beginPath();g.moveTo(x0,one?H:y);for(const[a,l]of swell(r))g.lineTo(x0+a/m*w,y-l*h);g.lineTo(x0+r.dur/m*w,one?H:y);g.fill();
+  if(one){g.font='700 42px '+F;g.textAlign='right';g.fillText(r.all?`all of them in ${mmss(r.dur)}`:`dry after ${mmss(r.dur)}`,W-60,360);g.textAlign='left';return}
   g.fillRect(x0,y-3,W-120,6);g.font='800 88px '+F;g.textAlign='right';g.fillText(named(r),W-60,y-24);g.textAlign='left'})}
 function summary(){if(R.mode==='duel'){const w=R.score[0]>R.score[1]?1:2;$('pg').innerHTML=`<h2>Player ${w} wins ${Math.max(...R.score)}–${Math.min(...R.score)}</h2><div class="row"><button class="big" id="re">Rematch</button><button class="big q" id="hm">Home</button></div>`;$('re').onclick=()=>begin({mode:'duel',cats:rand(1,R.cats.slice(-15)),score:[0,0],first:w-1});$('hm').onclick=home;return}
- const t=total(R.rounds),v=R.rival,tv=v&&total(v),m=Math.max(...R.rounds.map(r=>r.dur)),txt=`Run Dry · ${when()} · ${t} named\n${R.rounds.map(r=>bars(r,m)+(R.rounds.length>1?' '+named(r):'')).join('\n')}\nBeat me with code ${code(R.rounds)}`;
+ const t=total(R.rounds),v=R.rival,tv=v&&total(v),link=!window.claude?.use&&location.protocol==='https:'?`Beat me: ${location.origin}${location.pathname}#${code(R.rounds)}`:`Beat me with code ${code(R.rounds)}`,
+  txt=`Run Dry · ${when()}\n${R.rounds.map(r=>`${bars(r)} ${named(r)} named in ${mmss(r.dur)}`).join('\n')}${R.rounds.length>1?`\n${t} in total`:''}\n${link}`;
  $('pg').innerHTML=`${v?`<h2>${t===tv?`Level on ${t}`:t>tv?`You win ${t}–${tv}`:`They win ${tv}–${t}`}</h2>`:''}<canvas id="card" width="1080" height="1080" role="img" aria-label="Result card: ${t} named, with the water trace of each round"></canvas><div id="txt">${esc(txt)}</div>
  <div class="row"><button class="big" id="cp">Copy to share</button><button class="big q" id="sv" hidden>Save picture</button></div><p class="stat" id="svs" role="status"></p>
  ${R.rounds.length<2&&!v?'':`<table><tr><th>Category</th><th>You</th>${v?'<th>Them</th>':''}</tr>${R.rounds.map((r,i)=>`<tr><td>${esc(shop(r.id).name)}</td><td><b>${named(r)}</b></td>${v?`<td><b>${v[i].n}</b></td>`:''}</tr>`).join('')}</table>`}<div class="row"><button class="q" id="more2">Another category</button><button class="q" id="hm">Home</button></div>`;
@@ -291,7 +295,8 @@ let busy=0;$('mk').onsubmit=async e=>{e.preventDefault();const c=$('cat').value.
 $('ptcopy').onclick=e=>{const a=log.filter(x=>x.t==='r');copy(a.map(x=>`${x.cat} (${x.mode}, ${x.at}): named ${x.n}${x.dur?` in ${mmss(x.dur)}`:''}${x.clock?`, clock ${x.clock.start}s +${x.clock.add} shrinking every ${x.clock.every||'never'}`:''}. Turned down: ${(x.rej||[]).map((w,i)=>w+(x.ok?.includes(i)?' [counted on appeal]':'')).join(', ')||'none'}`).join('\n')||'No rounds yet.',e.target)};
 $('ptclear').onclick=()=>{log=[];store.set('log',log);home();$('ptstat').textContent='Cleared.'};
 window.__t={SHOPS,match,flat,get R(){return R}};
-function boot(d){R=d?.R4??store.get('cur5',null);if(R&&R.cats?.every(shop)&&R.rounds?.length)render();else home()}
+function boot(d){R=d?.R4??store.get('cur5',null);if(R&&R.cats?.every(shop)&&R.rounds?.length&&!(R.phase!=='play'&&decode(location.hash.slice(1))))render();else home()}
+addEventListener('hashchange',()=>{if(R?.phase!=='play'&&decode(location.hash.slice(1)))home()});
 window.claude?.hot?.snapshot?.(()=>({R4:R}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

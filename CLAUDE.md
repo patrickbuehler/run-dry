@@ -12,6 +12,8 @@ A category-naming game against a draining clock. `index.html` is the whole proto
 - An answer is accepted as soon as it is complete, unless a longer answer starts the same way (`auto`). Spelling is forgiving (`match`).
 - Every answer stays visible for the whole round; lettering shrinks to fit (`fit`).
 - Sharing never reveals the category or the answers.
+- Share bars and the share picture use a fixed time scale (one bar is 5 seconds, the picture is 60 seconds wide), so a short round looks short. Never stretch a round to fill the width.
+- On a normal website the share text carries a link, `#<code>`, that opens on the challenge. Inside Claude it falls back to the code alone.
 - Duel: a tank each, alternate turns, first to run dry loses the round, best of three.
 
 ## Look
