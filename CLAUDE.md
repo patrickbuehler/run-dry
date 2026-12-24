@@ -1,6 +1,6 @@
 # Run Dry: context for Claude Code
 
-A category-naming game against a draining clock. `index.html` is the whole prototype: styles, 24 word lists, game logic and UI in one file. It began as a Claude artifact.
+A category-naming game against a draining clock. `index.html` is the whole prototype: styles, 24 word lists in English and Spanish, game logic and UI in one file. It began as a Claude artifact.
 
 ## Rules that are settled
 
@@ -24,6 +24,10 @@ A category-naming game against a draining clock. `index.html` is the whole proto
 ## Things to know
 
 - Challenge codes use a category's position in `SHOPS` ("shop" is a leftover name from an earlier theme). Append new categories; never reorder.
+- English and Spanish share one page. `EN` and `ES` hold the lists; `SHOPS` points at the current one. Both must keep the same categories in the same order: codes, the daily pick and ids depend on it.
+- Interface text: `tx(english, spanish)` in the script, `data-es` (and `data-es-placeholder`, `data-es-aria-label`) in the HTML. Add both languages whenever text changes.
+- Language comes from `?lang=es` or `?lang=en`, then the last choice, then the browser (`setLang`).
+- Spanish lists accept words from Spain and Latin America. Scores are kept apart by language: Spanish storage keys start `fs-es-`.
 - `daily` assumes exactly 24 categories. Change it when the list grows.
 - "Make your own" and "Ask Claude to judge" use `window.claude`, which only exists inside Claude. They hide themselves elsewhere.
 - On phones the page assumes the keyboard covers the lower half unless the browser says otherwise (`visible`). Not yet checked on real devices.
