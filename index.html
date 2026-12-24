@@ -99,10 +99,10 @@ C('Breakfast foods','#b3541a',`Avocado toast|avocado|avocado on toast,Bacon,Bage
 C('Things you wear','#a3376b',`Apron,Belt,Blazer,Blouse,Boots,Bow tie,Boxers|boxer shorts|briefs|pants|underpants|underwear|knickers,Bra,Bracelet,Cap|baseball cap,Cardigan,Cape|cloak,Coat|overcoat,Corset,Cufflinks,Dress,Dressing gown|robe,Dungarees|overalls,Earrings,Glasses|spectacles,Gloves|mittens,Gown,Hat|beanie,Heels|high heels,Helmet,Hoodie,Jacket,Jeans,Jumper|sweater|pullover,Jumpsuit,Kilt,Kimono,Leggings,Lingerie,Mask,Necklace,Pyjamas|pajamas,Poncho,Ring,Sandals|flip flops,Sari,Scarf|scarves,Shirt|polo shirt,Shoes,Shorts,Skirt,Slippers,Socks,Stockings|tights,Suit,Sunglasses,Suspenders|braces,Sweatshirt,Swimsuit|bikini|swimming costume|swimming trunks,T-shirt|tee,Tie,Top|crop top,Tracksuit,Trainers|sneakers,Trousers|chinos|slacks,Tuxedo,Uniform,Veil,Vest|tank top,Waistcoat,Watch,Wig,Wellies|wellington boots,Turban,Tiara|crown,Hijab`),
 C('Birds','#1746a2',`Albatross,Blackbird,Blue tit|great tit|tit,Budgie|budgerigar,Bullfinch,Buzzard,Canary,Cardinal,Cassowary,Chaffinch,Chicken|hen|cockerel|rooster,Cockatiel,Cockatoo,Condor,Coot,Cormorant,Crane,Crow,Cuckoo,Curlew,Dodo,Dove,Duck|mallard,Eagle|bald eagle|golden eagle,Egret,Emu,Falcon|peregrine falcon,Flamingo,Finch,Goldfinch,Goose|geese,Grouse,Gull|seagull,Hawk|sparrowhawk,Heron,Hummingbird,Ibis,Jackdaw,Jay|blue jay,Kestrel,Kingfisher,Kite|red kite,Kiwi,Kookaburra,Lapwing,Lark|skylark,Macaw,Magpie,Martin|house martin,Mockingbird,Moorhen,Nightingale,Nuthatch,Oriole,Osprey,Ostrich|ostriches,Owl|barn owl,Oystercatcher,Parakeet,Parrot,Partridge,Peacock|peahen,Pelican,Penguin,Pheasant,Pigeon,Puffin,Quail,Raven,Roadrunner,Robin,Rook,Sandpiper,Sparrow,Starling,Stork,Swallow,Swan,Swift,Tern,Thrush,Toucan,Turkey,Vulture,Wagtail,Warbler,Woodpecker,Wren`)
 ];
-const STD={start:10,add:4,every:5},CAP=15,PASS=2,$=i=>document.getElementById(i);
+const STD={start:10,add:3,every:5},CAP=15,PASS=2,$=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('fs-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('fs-'+k,JSON.stringify(v))}catch{}}};
-let mine=store.get('mine',[]),best=store.get('bestclock2',{}),log=store.get('log',[]),R=null,tune={...STD,...store.get('tune2',{})};
+let mine=store.get('mine',[]),best=store.get('bestclock3',{}),log=store.get('log',[]),R=null,tune={...STD,...store.get('tune3',{})};
 const shop=id=>[...SHOPS,...mine].find(s=>s.id===id),flat=s=>s.shelves.flatMap(h=>h.items.map(a=>({a,name:a[0]})));
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
@@ -177,8 +177,8 @@ function traceSVG(r,ink){const m=Math.max(SPAN,r.dur);return`<svg class="tr" vie
 /* Text version: one bar is always 5 seconds, so a longer line means a longer round */
 const SPAN=60,bars=r=>{const w=Math.max(5,r.dur/24),n=Math.max(1,Math.ceil(r.dur/w-.2));return[...Array(n)].map((_,i)=>{const e=Math.min(r.dur,(i+1)*w);let a=0;for(let q=0;q<10;q++)a+=level(r,i*w+(q+.5)/10*(e-i*w));return'▁▂▃▄▅▆▇█'[Math.max(0,Math.min(7,Math.floor(a/10*8)))]}).join('')};
 /* ---------- Home ---------- */
-function home(){cancelAnimationFrame(raf);clearTimeout(dead);dead=0;R=null;store.set('cur5',null);$('play').hidden=true;$('home').hidden=false;
- const D=store.get('daily5',null),d=D?.day===dayNo()?D:null,done=d?.phase==='sum';
+function home(){cancelAnimationFrame(raf);clearTimeout(dead);dead=0;R=null;store.set('cur6',null);$('play').hidden=true;$('home').hidden=false;
+ const D=store.get('daily6',null),d=D?.day===dayNo()?D:null,done=d?.phase==='sum';
  $('today').innerHTML=`${done?`<div class="got">${total(d.rounds)}</div><p>named today. There’s a new category tomorrow.</p>`:'<p>A new category every day, the same for everyone.</p>'}<div class="row"><button class="big" id="dgo">${done?'See your result':d?'Carry on':'Play today’s category'}</button>${done?'<button class="big q" id="more">Another category</button>':''}</div>`;
  const ch=decode(location.hash.slice(1));if(ch){$('today').innerHTML=`<p>A friend named <b>${total(ch)}</b>. Same ${ch.length>1?'categories':'category'}, your turn.</p><div class="row"><button class="big" id="take">Take the challenge</button><button class="big q" id="skip">Skip it</button></div>`;
   const clear=()=>{try{history.replaceState(null,'',location.pathname)}catch{location.hash=''}};$('take').onclick=()=>{clear();begin({mode:'set',cats:ch.map(x=>x.id),rival:ch})};$('skip').onclick=()=>{clear();home()}}
@@ -193,15 +193,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)
 $('duo').onclick=()=>begin({mode:'duel',cats:rand(1),score:[0,0],first:0});
 function tuned(){$('t1').value=tune.start;$('t2').value=tune.add;$('t3').value=tune.every;$('l1').textContent=`Start with ${tune.start} seconds`;$('l2').textContent=`First answers add ${plural(tune.add,'second')}`;$('l3').textContent=tune.every?`One second less every ${tune.every} answers`:'Never shrinks';
  $('tsum').textContent=tune.every?[...Array(tune.add)].map((_,i)=>`+${tune.add-i}`).join(', ')+`, dropping every ${tune.every}`:`+${tune.add} every time. Anyone quicker than that only stops when they run out of ideas.`}
-for(const[i,k]of[['t1','start'],['t2','add'],['t3','every']])$(i).oninput=e=>{tune[k]=+e.target.value;store.set('tune2',tune);tuned()};
-$('treset').onclick=()=>{tune={...STD};store.set('tune2',tune);tuned()};tuned();
+for(const[i,k]of[['t1','start'],['t2','add'],['t3','every']])$(i).oninput=e=>{tune[k]=+e.target.value;store.set('tune3',tune);tuned()};
+$('treset').onclick=()=>{tune={...STD};store.set('tune3',tune);tuned()};tuned();
 
 /* ---------- Running a game ---------- */
 function begin(o){R={k:0,rounds:[],...o,clock:o.mode==='one'?{...tune}:{...STD}};newRound()}
 function newRound(){const id=R.cats[R.k];R.rounds[R.k]={id,found:[],by:[],rej:[],ok:[],tr:[],start:R.clock.start,cap:cap(R.clock)};R.phase='play';R.t0=R.go=Date.now();R.end=R.go+R.clock.start*1e3;if(R.mode==='duel'){R.turn=R.first;R.bank=[R.clock.start,R.clock.start]}
  $('g').value='';$('g').style.fontSize='';render();$('fb').className='';$('fb').textContent=R.mode==='duel'?`Player ${R.turn+1} goes first`:'Go!';$('g').focus({preventScroll:true});T.forEach(fit)}
 const cur=()=>R.rounds[R.k];
-function save(){store.set('cur5',R);if(R?.mode==='daily')store.set('daily5',R)}
+function save(){store.set('cur6',R);if(R?.mode==='daily')store.set('daily6',R)}
 function render(){const s=shop(R.cats[R.k]);if(!s)return home();save();cancelAnimationFrame(raf);$('home').hidden=true;$('play').hidden=false;scrollTo(0,0);
  const p=R.phase==='play',d=R.mode==='duel';$('play').className=p?'live':'';$('num').textContent=d&&R.phase!=='sum'?`${R.score[0]}–${R.score[1]}`:'';$('sec').textContent='';$('gt').textContent=R.phase==='sum'&&R.cats.length>1?'Run Dry':s.name;$('step').textContent=R.phase==='sum'||d?'':R.cats.length>1?`${R.k+1} of ${R.cats.length}`:'';
  $('ctl').hidden=$('stage').hidden=!p;$('pg').hidden=p;({play:playing,res:result,sum:summary})[R.phase](s)}
@@ -231,7 +231,7 @@ let autoAt=0;function auto(){if(R?.phase!=='play'||dead||Date.now()<R.go)return;
 function finish(all){cancelAnimationFrame(raf);if(!R||R.phase!=='play')return;const r=cur(),s=shop(r.id);$('g').value='';$('g').blur();r.dur=Math.max(1,((R.stop||Date.now())-R.t0)/1e3);if(!all&&R.mode!=='duel')r.dur=Math.max(1,(R.end-R.t0)/1e3);r.all=!!all;if(R.mode==='duel')r.win=all?+(R.bank[1]>R.bank[0]):1-R.turn;
  R.phase='res';dead=0;R.li=log.push({t:'r',cat:s.name,at:new Date().toLocaleString(),mode:R.mode,clock:R.clock})-1;note();render()}
 const fair=()=>JSON.stringify(R.clock)===JSON.stringify(STD);
-function note(){const r=cur(),n=named(r),e=log[R.li];if(e)Object.assign(e,{n,dur:r.dur,rej:r.rej,ok:r.ok});store.set('log',log);if(R.mode!=='duel'&&fair()&&!(best[r.id]>=n)){best[r.id]=n;store.set('bestclock2',best)}}
+function note(){const r=cur(),n=named(r),e=log[R.li];if(e)Object.assign(e,{n,dur:r.dur,rej:r.rej,ok:r.ok});store.set('log',log);if(R.mode!=='duel'&&fair()&&!(best[r.id]>=n)){best[r.id]=n;store.set('bestclock3',best)}}
 function result(s){const r=cur(),n=named(r),it=flat(s),left=it.filter((_,i)=>!r.found.includes(i)),duel=R.mode==='duel',v=R.rival?.[R.k];
  const next=`<div class="row"><button class="big" id="nx">${duel?'Next':R.k<R.cats.length-1?'Next category':R.mode==='one'?'Try another':R.cats.length>1?'See your score':'Share it'}</button>${R.mode==='one'?`<button class="big q" id="again">Same again</button>${!s.custom&&fair()?'<button class="big q" id="chal">Challenge a friend</button>':''}`:''}${duel?'<button class="q" id="void">Bad call, replay with a new category</button>':''}</div>`;
  const said=p=>r.found.filter((_,q)=>p==null||r.by[q]===p).map(i=>`<span>${esc(it[i].name)}</span>`).join('')+(p==null?r.ok.map(i=>`<span>${esc(r.rej[i])}</span>`).join(''):'');
@@ -295,7 +295,7 @@ let busy=0;$('mk').onsubmit=async e=>{e.preventDefault();const c=$('cat').value.
 $('ptcopy').onclick=e=>{const a=log.filter(x=>x.t==='r');copy(a.map(x=>`${x.cat} (${x.mode}, ${x.at}): named ${x.n}${x.dur?` in ${mmss(x.dur)}`:''}${x.clock?`, clock ${x.clock.start}s +${x.clock.add} shrinking every ${x.clock.every||'never'}`:''}. Turned down: ${(x.rej||[]).map((w,i)=>w+(x.ok?.includes(i)?' [counted on appeal]':'')).join(', ')||'none'}`).join('\n')||'No rounds yet.',e.target)};
 $('ptclear').onclick=()=>{log=[];store.set('log',log);home();$('ptstat').textContent='Cleared.'};
 window.__t={SHOPS,match,flat,get R(){return R}};
-function boot(d){R=d?.R4??store.get('cur5',null);if(R&&R.cats?.every(shop)&&R.rounds?.length&&!(R.phase!=='play'&&decode(location.hash.slice(1))))render();else home()}
+function boot(d){R=d?.R4??store.get('cur6',null);if(R&&R.cats?.every(shop)&&R.rounds?.length&&!(R.phase!=='play'&&decode(location.hash.slice(1))))render();else home()}
 addEventListener('hashchange',()=>{if(R?.phase!=='play'&&decode(location.hash.slice(1)))home()});
 window.claude?.hot?.snapshot?.(()=>({R4:R}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

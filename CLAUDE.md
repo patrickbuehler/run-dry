@@ -5,7 +5,7 @@ A category-naming game against a draining clock. `index.html` is the whole proto
 ## Rules that are settled
 
 - Reward depth of knowledge, not typing speed or obscurity. One point per answer; common answers count the same as rare ones.
-- Clock: start with 10s, bank capped at 15s. Each answer adds 4s, dropping by 1s after every 5 answers, never below 1s (`STD`, `CAP`, `add`).
+- Clock: start with 10s, bank capped at 15s. Each answer adds 3s, dropping by 1s after every 5 answers, never below 1s (`STD`, `CAP`, `add`).
 - The clock starts immediately, with no get-ready pause.
 - One category a day by default, the same for everyone (`daily`).
 - Categories are general interest, not niche or personal to anyone.
