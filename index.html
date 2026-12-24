@@ -167,7 +167,7 @@ function paint(levels){const now=performance.now(),d=Math.min(.05,(now-lastF)/1e
 const pts=r=>{const c=r.cap||CAP,a=[[0,(r.start||STD.start)/c]];for(const[t,b,n]of r.tr||[])a.push([t,b/c],[t,n/c]);a.push([r.dur,r.all?(a[a.length-1][1]):0]);return a};
 const level=(r,t)=>{const a=pts(r);for(let i=1;i<a.length;i++)if(t<=a[i][0]){const[x,y]=a[i-1],[u,v]=a[i];return u===x?v:y+(v-y)*(t-x)/(u-x)}return 0};
 /* The real level jumps with every answer. For drawing, take a handful of averages and run one natural cubic spline through them, like a smoothed line in a spreadsheet chart. */
-function swell(r){const D=r.dur,K=Math.max(3,Math.min(8,Math.round(D/6))),X=[0],Y=[level(r,0)];
+function swell(r){const D=r.dur,K=Math.max(4,Math.min(14,Math.round(D/3.5))),X=[0],Y=[level(r,0)];
  for(let i=0;i<K;i++){let a=0;for(let q=0;q<40;q++)a+=level(r,D*(i+(q+.5)/40)/K);X.push(D*(i+.5)/K);Y.push(a/40)}X.push(D);Y.push(r.all?level(r,D):0);
  const n=X.length,h=X.slice(1).map((x,i)=>x-X[i]),M=Array(n).fill(0),c=[0],d=[0];
  for(let i=1;i<n-1;i++){const w=2*(h[i-1]+h[i])-h[i-1]*c[i-1];c[i]=h[i]/w;d[i]=(6*((Y[i+1]-Y[i])/h[i]-(Y[i]-Y[i-1])/h[i-1])-h[i-1]*d[i-1])/w}
